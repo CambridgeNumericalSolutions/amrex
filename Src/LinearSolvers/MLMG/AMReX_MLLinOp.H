@@ -981,6 +981,7 @@ protected:
     int mg_agg_no_split_direction = -1; // keep agglomerated grids whole in it
     bool mg_odd_coarsening = false; // coarsen by 3 or 5 where 2 does not fit
     bool mg_independent_coarsening = false; // coarsen directions on their own
+    bool mg_semicoarsen_several = false; // automatic semicoarsening may hold more than one direction
 
     LPInfo info;
 
@@ -1735,11 +1736,12 @@ MLLinOpT<MF>::defineCoarseMGLevels ()
                 break;
             }
             if (do_semicoarsening_level && info.semicoarsening_direction == -1) {
-                // make sure there is at most one direction that is not coarsened
+                // make sure there is at most one direction that is not coarsened,
+                // unless the operator takes several (mg_semicoarsen_several)
                 int n_ones = AMREX_D_TERM(  static_cast<int>(rr_level[0] == 1),
                                           + static_cast<int>(rr_level[1] == 1),
                                           + static_cast<int>(rr_level[2] == 1));
-                if (n_ones > 1 && !aniso_coarsening) { break; }
+                if (n_ones > 1 && !aniso_coarsening && !mg_semicoarsen_several) { break; }
             }
             bool semi_level = false; // odd ratios do not count
             for (int idim = 0; idim < AMREX_SPACEDIM; ++idim) {
@@ -1885,11 +1887,12 @@ MLLinOpT<MF>::defineCoarseMGLevels ()
                 break;
             }
             if (do_semicoarsening_level && info.semicoarsening_direction == -1) {
-                // make sure there is at most one direction that is not coarsened
+                // make sure there is at most one direction that is not coarsened,
+                // unless the operator takes several (mg_semicoarsen_several)
                 int n_ones = AMREX_D_TERM(  static_cast<int>(rr_level[0] == 1),
                                           + static_cast<int>(rr_level[1] == 1),
                                           + static_cast<int>(rr_level[2] == 1));
-                if (n_ones > 1 && !aniso_coarsening) { break; }
+                if (n_ones > 1 && !aniso_coarsening && !mg_semicoarsen_several) { break; }
             }
             bool semi_level = false; // odd ratios do not count
             for (int idim = 0; idim < AMREX_SPACEDIM; ++idim) {
